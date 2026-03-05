@@ -1,0 +1,36 @@
+
+Private Sub Worksheet_Change(ByVal Target As Range)
+
+    On Error GoTo ExitPoint
+    Application.EnableEvents = False
+
+    Dim c As Range
+
+    For Each c In Target.Cells
+
+        ' Ignore changes in Column A altogether
+        If c.Column = 1 Then GoTo NextCell
+
+        ' Allow deletion/clearing in any column
+        If c.Value = "" Then GoTo NextCell
+
+        ' Only block if user is ADDING data but A is not a date
+        If Not IsDate(Me.Cells(c.Row, 1).Value) Then
+            
+            Application.Undo
+
+            MsgBox "Please enter the date in column A before filling in other cells in this row.", _
+                   vbExclamation, "Enter date first"
+
+            Me.Cells(c.Row, 1).Select
+            
+            GoTo ExitPoint
+        End If
+
+NextCell:
+    Next c
+
+ExitPoint:
+    Application.EnableEvents = True
+
+End Sub
